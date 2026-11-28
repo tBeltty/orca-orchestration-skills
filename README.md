@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-8A2BE2.svg)](https://agentskills.io/specification)
-[![Orca CLI](https://img.shields.io/badge/Orca%20CLI-1.4.280-0A7EA4.svg)](https://github.com/stablyai/orca)
+[![Orca CLI](https://img.shields.io/badge/Orca%20CLI-1.4.281-0A7EA4.svg)](https://github.com/stablyai/orca)
 [![Basic skills](https://img.shields.io/badge/Basic%20skills-5-2EA043.svg)](#basic-skills)
 [![Advanced skills](https://img.shields.io/badge/Advanced%20skills-6-D29922.svg)](#advanced-skills)
 
@@ -227,7 +227,7 @@ The [`examples/`](examples/) directory has filled-in versions for fictional proj
 
 ## Compatibility
 
-Every `orca` command and flag in these skills and examples was checked against Orca 1.4.280
+Every `orca` command and flag in these skills and examples was checked against Orca 1.4.281
 (`orca <command> --help` and `orca agent-context --json`). This line and the badge at the top
 are the only places that record a version. Bot commands such as `orca bot item` are missing from
 `orca agent-context`, so the check reads their `--help`. Flags move between Orca versions; run
