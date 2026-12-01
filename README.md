@@ -95,7 +95,7 @@ Start with **Basic**. Move to **Advanced** only when one of the graduation crite
 | | Basic | Advanced |
 |---|---|---|
 | Scope | One repository or one bounded task | Several repositories, bots or machines at once |
-| Structure | One coordinator or bot and its workers | Home Governor bot, one Project Coordinator chat per repository, a repo orchestrator per project |
+| Structure | One coordinator or bot and its workers | Home Governor bot, one Project Coordinator worker per repository, a repo orchestrator per project |
 | Owner channel | The coordinator's chat and one item list | Items raised only by the Home Governor, with decisions batched |
 | Machine resources | Nothing to arbitrate | One heavy-task slot per machine, granted on measured swap |
 | Long runs | One chat holds the plan and the reports | Context use reported upward; rotation through a continuity file |
@@ -106,7 +106,7 @@ Start with **Basic**. Move to **Advanced** only when one of the graduation crite
 Move to Advanced when any of these is true:
 
 - two or more repositories have active workers at the same time;
-- several bots or long-lived chats need the owner's decisions;
+- several bots or long-lived coordinators need the owner's decisions;
 - workers run on more than one machine (`worker-start --on <server>`);
 - heavy jobs (engine builds, VMs, full suites, container stacks) from different projects compete
   for one machine's memory;
@@ -133,7 +133,7 @@ the work touches credentials, ships to another platform or runs an operation tha
 
 | Skill | Use it when | What it enforces |
 |---|---|---|
-| [`multi-level-orchestration`](skills/multi-level-orchestration/SKILL.md) | Several repositories, bots or machines at once | Home Governor, Project Coordinator chats and repo orchestrators; a heavy-task mutex; context rotation; continuity state kept out of public repositories |
+| [`multi-level-orchestration`](skills/multi-level-orchestration/SKILL.md) | Several repositories, bots or machines at once | Home Governor, Project Coordinator workers and repo orchestrators; a heavy-task mutex; context rotation; continuity state kept out of public repositories |
 | [`event-driven-waits`](skills/event-driven-waits/SKILL.md) | A bot waits on CI, reviews, workflow runs, messages or a schedule | `watch-pr` and `--once` waits with deadlines, exact workflow runs, prechecks, no polling |
 | [`real-environment-proof`](skills/real-environment-proof/SKILL.md) | A change could pass on one machine and fail elsewhere | Tests run inside the CI image, real dependencies exercised with dummy data, the shipped artifact installed and run, strict fakes |
 | [`rehearse-risky-operations`](skills/rehearse-risky-operations/SKILL.md) | Before a migration, backfill, bulk message, import, restore or release | A rehearsal mode on the real code path with no side effects, self-explaining failures, a list of what only the real run proves |
@@ -159,8 +159,8 @@ Advanced, on top of Basic:
 Owner
   ▲  items and Needs you
 Home Governor Bot ── heavy-task slot, priorities, coordinator health
-  ▲  status / question            ▼  --chat new
-Project Coordinator chat (one per repository)
+  ▲  worker_done / ask            ▼  worker-start
+Project Coordinator worker (one per repository)
   ▲  worker_done / ask            ▼  worker-start
 Repo Orchestrator ──► ephemeral workers in child worktrees
 

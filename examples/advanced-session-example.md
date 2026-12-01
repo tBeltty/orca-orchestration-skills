@@ -11,25 +11,30 @@ as `bot:home`, and three fictional repositories `app-a`, `app-b` and `game-c`.
   suite; together they push the laptop into swap;
 - the owner wants one list of decisions, not three chats asking questions.
 
-## Level 1 opens a coordinator chat per repository
+## Level 1 starts a coordinator worker per repository
 
-The Governor writes one charter per repository and starts a chat for each:
+The Governor writes one charter per repository and starts a coordinator worker inside each
+repository, titled with its exact name. Model and effort are the owner's choice; the example
+uses a generic one:
 
 ```bash
-orca orchestration send --to bot:home --type handoff --chat new --subject "app-a" --body-file charter-app-a.md
-orca orchestration send --to bot:home --type handoff --chat new --subject "app-b" --body-file charter-app-b.md
-orca orchestration send --to bot:home --type handoff --chat new --subject "game-c" --body-file charter-game-c.md
+orca orchestration worker-start --worktree path:<app-a checkout> --agent claude \
+  --model claude-sonnet-5-5 --effort high --task-title "app-a" --keep-open --spec-file charter-app-a.md
+orca orchestration worker-start --worktree path:<app-b checkout> --agent claude \
+  --model claude-sonnet-5-5 --effort high --task-title "app-b" --keep-open --spec-file charter-app-b.md
+orca orchestration worker-start --worktree path:<game-c checkout> --agent claude \
+  --model claude-sonnet-5-5 --effort high --task-title "game-c" --keep-open --spec-file charter-game-c.md
 ```
 
 `charter-game-c.md`:
 
 ```
 Repository: game-c (private). Goal: item 44, the save-system rewrite.
-You are the Project Coordinator for game-c. Report only to the Home Chat
-(orca orchestration send --to bot:home ...). Never write to the owner.
-Heavy jobs here: engine builds and the full test suite. Ask the Home Chat for the
-heavy slot before each one and send a status message when it ends.
-Report your context use in every status message. Rotate when the Home Chat asks.
+You are the Project Coordinator for game-c. Report only to the Governor on this task
+(worker_done, ask, task-update). Never write to the owner.
+Heavy jobs here: engine builds and the full test suite. Ask the Governor for the
+heavy slot before each one and send a task-update when it ends.
+Report your context use in every task-update. Rotate when the Governor asks.
 Skills to install from their source: worker-brief-builder, delivery-review,
 worker-ops-hygiene, real-environment-proof. The orchestrator agent runs sandboxed,
 so copy the skill folders instead of symlinking them; record the source commit.
@@ -37,7 +42,7 @@ so copy the skill folders instead of symlinking them; record the source commit.
 
 ## Level 2 starts each repository's orchestrator
 
-From the `game-c` chat:
+From the `game-c` coordinator:
 
 ```bash
 orca orchestration worker-start --environment local --item 44 \
@@ -67,11 +72,10 @@ Workers leave their changes in their child worktrees. The orchestrator reviews e
 
 The `game-c` orchestrator needs an engine build. It asks its coordinator
 (`orca orchestration ask --question "Heavy slot for an engine build, about 12 minutes?"`), and the
-coordinator asks the Governor:
+coordinator asks the Governor on its own task channel:
 
 ```bash
-orca orchestration send --to bot:home --type question \
-  --subject "game-c: heavy slot for an engine build (~12 min)" --body-file slot-request.md
+orca orchestration ask --question "game-c: heavy slot for an engine build (~12 min)?"
 ```
 
 The Governor measures before answering:
@@ -85,14 +89,13 @@ Swap is over the 2.0 GiB ceiling and `app-b` holds the slot for its container su
 answers "queued behind app-b" and grants the slot when `app-b` sends its release:
 
 ```bash
-orca orchestration send --to bot:home --type status \
-  --subject "app-b: heavy slot released" --body-file release.md
+orca orchestration task-update --note "app-b: heavy slot released"
 ```
 
 ## One decision reaches the owner
 
-The `app-a` coordinator needs a decision on a breaking API change. It sends a question to the Home
-Chat. The Governor holds it until the `game-c` coordinator's question arrives too, then raises one
+The `app-a` coordinator needs a decision on a breaking API change. It sends an `ask` to the
+Governor. The Governor holds it until the `game-c` coordinator's question arrives too, then raises one
 item with both decisions:
 
 ```bash
@@ -106,9 +109,9 @@ orca bot item set 40 --status needs-you --comment-file decisions.md \
 ## A rotation before saturation
 
 The `app-b` coordinator reports 68 percent context use, over the 65 percent threshold. The
-Governor asks it to write its continuity file, starts a fresh chat with that file as the charter,
-and closes the old chat once the new coordinator confirms it sees the running orchestrator with
-`orca orchestration worker-show --dispatch <id>`.
+Governor asks it to write its continuity file, starts a fresh coordinator worker with that file
+as the charter, and stops the old worker once the new coordinator confirms it sees the running
+orchestrator with `orca orchestration worker-show --dispatch <id>`.
 
 `app-b` is a public repository, so the continuity file lives in the bot's folder and never in the
 repository. In the private `game-c` repository the same file could live in `docs/CONTINUITY.md`.
@@ -124,5 +127,5 @@ orca automations watch-pr acme/app-a#61 --bot home --for 1h \
 
 ## Back to Basic
 
-When `app-b` and `game-c` finish, only `app-a` remains. The Governor closes the other two chats,
+When `app-b` and `game-c` finish, only `app-a` remains. The Governor stops the other two coordinators,
 and `app-a` continues as a Basic setup: one coordinator, its workers, one item.

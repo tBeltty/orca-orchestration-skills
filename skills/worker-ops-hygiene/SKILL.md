@@ -41,6 +41,9 @@ terminal handle, rename the tab right after the start:
 orca terminal rename --terminal <handle from the receipt> --title "Ana | T3"
 ```
 
+A project coordinator started with `--keep-open` is a chat worker: `orca terminal rename` does not
+apply, and its name is its `--task-title`, the exact repository name.
+
 A follow-up sent with `orca orchestration send --to dispatch:<id>` to a finished worker becomes a
 new task titled with its `--subject`, so start the subject with the same name
 (`Ana | T3 fix: ...`).

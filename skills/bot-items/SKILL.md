@@ -111,6 +111,8 @@ orca orchestration send --to bot:<name> --item <n> --type status --subject "<top
 `question` gets an answer by mail, `handoff` gives the job away, `status` informs with nothing
 back. Without `--chat` the mail lands in the bot's Home Chat; `--chat <id>` picks a chat and
 `--chat new` starts one titled from `--subject`. The chat you send from refuses its own mail.
+A project coordinator is not a chat: the bot starts it with `worker-start` and links it with
+`orca bot item link <n> dispatch:<id>` (see `multi-level-orchestration`).
 
 ## Multiline text
 
