@@ -21,6 +21,10 @@ Flags change between Orca versions. Check each one against `orca <command> --hel
 - Pass the brief as a file with `--spec-file` (see "Multiline text" below).
 - Add `--environment local` to starts meant for this machine, so an `ORCA_ENVIRONMENT` or pairing
   code in the shell cannot send them elsewhere. Starts on a paired server take `--on <server>`.
+- Give each worktree its dependencies once. `--setup run` runs the repository's setup hook;
+  `--setup skip` leaves the worktree bare. When the dependencies already exist on disk, a
+  copy-on-write copy saves space and install time (`cp -cR` on macOS with APFS, or the file
+  system's equivalent). Delete the copy with the worktree.
 - Start each worker on the agent, model and effort its task needs. The choice, the discovery
   commands and the per-agent flag rules are in [`model-routing`](../model-routing/SKILL.md).
 - Name every worker `<Name> | <task-id>` (for example `Ana | T3`), the same string as the
