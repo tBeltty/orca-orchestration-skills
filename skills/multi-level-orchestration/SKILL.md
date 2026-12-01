@@ -130,6 +130,10 @@ orca orchestration ask --question "<repo>: <decision>"
 
 - **Single writer.** Only the orchestrator commits to the target branch. Workers work in child
   worktrees and leave their changes for the orchestrator to inspect, integrate and commit.
+- **One worker per task.** Each new task starts a new worker with its own brief. A finished worker
+  receives only correction rounds of its own task, up to the round cap in `worker-ops-hygiene`
+  (3 by default); after that, a new worker takes over with a brief of findings and state. A
+  recycled worker's context grows without control and carries decisions from another task.
 - **Isolation.** Each parallel task gets `--worktree new-child --name <name>-<task-id>`, and each
   file has one owner across all running workers (see `worker-brief-builder`).
 - **Model calibration.** The orchestrator runs on a high-reasoning model. Mechanical,
@@ -137,8 +141,12 @@ orca orchestration ask --question "<repo>: <decision>"
   `--model <id> --effort <level>`; ambiguous design work stays with the orchestrator.
 - **Gates.** Every integration waits for the deterministic command the brief defined as done, and
   the full gate runs once before each push (see `delivery-review`).
-- **Cleanup.** Before reporting, the orchestrator releases every worker, removes every child
-  worktree and branch it created and confirms `git status` is clean (see `worker-ops-hygiene`).
+- **Cleanup.** On accepting each delivery, the orchestrator verifies the branch is pushed and
+  merged, checks the worktree's residue with `du -sh`, releases or stops the worker, removes the
+  worktree and its branch, and reports `df -h ~`. Before reporting, it runs the sweep (`orca worktree ps`,
+  `git worktree list`) so no idle worktree or merged worker branch remains, and confirms
+  `git status` is clean. It never removes a worktree with uncommitted changes, unpushed commits
+  or a working agent (see "Closing a task and cleaning up" in `worker-ops-hygiene`).
 
 ## Heavy-task mutex
 
@@ -181,21 +189,31 @@ lsof -a -d cwd -p <pid>      # working directory of one process
 
 ## Context hygiene and clean rotation
 
-A coordinator whose context is nearly full drops early decisions and repeats settled questions.
-Rotate before that happens.
+A coordinator or orchestrator whose context is nearly full drops early decisions and repeats
+settled questions. Rotate before that happens. This applies to Level 2 (coordinators) and Level 3
+(the repo orchestrator); the workers below it are ephemeral and never need a rotation.
 
-- **Measure.** Each coordinator reports its context use in its `task-update` notes. The level above
-  orders a rotation at a threshold the owner chose (for example 60 to 70 percent).
-- **Write the state down first.** The leaving coordinator writes a continuity file: goal, decisions
-  with dates, open items, running workers with their dispatch ids, what it does not know.
-- **Hand over.** The level above starts a fresh worker with `worker-start` (a coordinator keeps
-  its repository name as task title) and gives it the file with `--spec-file`. The new
-  coordinator confirms it can see each running worker (`worker-show`) before the old one stops.
+- **Measure.** Each coordinator reports its context use in its `task-update` notes. The repo
+  orchestrator reports its own to its coordinator the same way. The level above orders a rotation
+  at a threshold the owner chose (for example 60 to 70 percent).
+- **Write the state down first.** The leaving coordinator or orchestrator writes a continuity
+  file: goal, decisions with dates, open items, running workers with their dispatch ids, the
+  branch and integration state, what it does not know. The orchestrator's file is its IN-FLIGHT
+  file (or the equivalent the project uses).
+- **Hand over.** The level above starts a fresh worker with `worker-start` and gives it the file
+  with `--spec-file`. A coordinator keeps its repository name as task title; an orchestrator keeps
+  its `<Name> | <repo>-orch` title. The new one confirms it can see each running worker
+  (`worker-show`) before the old one stops.
 - **Stop the old worker** with `worker-stop` once the new one has confirmed.
+- **Compacting is an alternative** when the agent supports it (for example a compaction command
+  or tool of its own). Write the continuity file before compacting, and check afterwards that the
+  agent still lists every running worker and open decision. Clean rotation is the rule: use
+  compaction when the owner prefers it or the agent offers no other route, and rotate once
+  compaction no longer brings context use under the threshold.
 
 Continuity state is internal operations. In a **private** repository it can live in a file such as
-`docs/CONTINUITY.md`. In a **public** repository it never enters the tree or the history: keep it
-in the bot's folder or a private notes repository.
+`docs/CONTINUITY.md` or `docs/IN-FLIGHT.md`. In a **public** repository it never enters the tree
+or the history: keep it in the bot's folder or a private notes repository.
 
 ## Several machines
 
@@ -215,5 +233,12 @@ in the bot's folder or a private notes repository.
 - [ ] Each orchestrator is the single writer on its branch; workers use child worktrees with
       one owner per file.
 - [ ] Heavy jobs run only with the slot, after a measured swap check, and release it explicitly.
-- [ ] Every coordinator reports context use and rotates through a written continuity file.
+- [ ] Every coordinator and the repo orchestrator report context use, and rotate at the owner's
+      threshold through a written continuity file (IN-FLIGHT or equivalent), with the new one
+      confirming each live worker before the old one stops; compaction only as the alternative.
+- [ ] Each new task has a new worker; finished workers get only same-task correction rounds, within
+      the cap.
+- [ ] Every accepted delivery is closed out: pushed and merged, worktree removed, branch deleted,
+      worker released or stopped, `df -h ~` reported; a periodic sweep leaves no idle worktree or
+      worker residue, and never touches uncommitted work, unpushed commits or a working agent.
 - [ ] No continuity state, handoff file or session transcript is committed to a public repository.

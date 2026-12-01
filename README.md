@@ -98,7 +98,7 @@ Start with **Basic**. Move to **Advanced** only when one of the graduation crite
 | Structure | One coordinator or bot and its workers | Home Governor bot, one Project Coordinator worker per repository, a repo orchestrator per project |
 | Owner channel | The coordinator's chat and one item list | Items raised only by the Home Governor, with decisions batched |
 | Machine resources | Nothing to arbitrate | One heavy-task slot per machine, granted on measured swap |
-| Long runs | One chat holds the plan and the reports | Context use reported upward; rotation through a continuity file |
+| Long runs | One chat holds the plan and the reports | Context use reported upward (orchestrator included); rotation through a continuity file |
 | Skills to install | The 5 Basic skills | The 5 Basic skills, `multi-level-orchestration`, `event-driven-waits`, and the specialists the work needs |
 
 ### Graduation criteria
@@ -125,7 +125,7 @@ the work touches credentials, ships to another platform or runs an operation tha
 |---|---|---|
 | [`worker-brief-builder`](skills/worker-brief-builder/SKILL.md) | Before dispatching any worker, and for every follow-up round | A reviewed contract, one owner per file, a model chosen per task, real-environment proof in the brief, "done" defined as a command, batched follow-ups |
 | [`delivery-review`](skills/delivery-review/SKILL.md) | A worker reports a task as done | The report checked against the commits, scope checked against the brief, the proof rerun, findings sorted by severity, branches integrated one at a time |
-| [`worker-ops-hygiene`](skills/worker-ops-hygiene/SKILL.md) | Coordinating workers | `<Name> \| <task-id>` naming, waking by Orca instead of polling, stops confirmed by receipts and processes, release and worktree cleanup |
+| [`worker-ops-hygiene`](skills/worker-ops-hygiene/SKILL.md) | Coordinating workers | `<Name> \| <task-id>` naming, waking by Orca instead of polling, stops confirmed by receipts and processes, one new worker per task, release, worktree removal, residue checks and a periodic sweep |
 | [`model-routing`](skills/model-routing/SKILL.md) | Choosing the agent, model and effort for each worker | Discovery with `orca account list`, `orca agent installed` and `--help` before any model id, a routing policy the owner approves and records in the rules file, one probe worker per new route |
 | [`bot-items`](skills/bot-items/SKILL.md) | A bot runs work for its owner | One item per deliverable, Needs you with options and a recommendation, Waiting only with a named wakeup, workers linked to items |
 
@@ -133,7 +133,7 @@ the work touches credentials, ships to another platform or runs an operation tha
 
 | Skill | Use it when | What it enforces |
 |---|---|---|
-| [`multi-level-orchestration`](skills/multi-level-orchestration/SKILL.md) | Several repositories, bots or machines at once | Home Governor, Project Coordinator workers and repo orchestrators; a heavy-task mutex; context rotation; continuity state kept out of public repositories |
+| [`multi-level-orchestration`](skills/multi-level-orchestration/SKILL.md) | Several repositories, bots or machines at once | Home Governor, Project Coordinator workers and repo orchestrators; a heavy-task mutex; context rotation for coordinators and the orchestrator; a new worker per task; worktree and residue cleanup after each delivery; continuity state kept out of public repositories |
 | [`event-driven-waits`](skills/event-driven-waits/SKILL.md) | A bot waits on CI, reviews, workflow runs, messages or a schedule | `watch-pr` and `--once` waits with deadlines, exact workflow runs, prechecks, no polling |
 | [`real-environment-proof`](skills/real-environment-proof/SKILL.md) | A change could pass on one machine and fail elsewhere | Tests run inside the CI image, real dependencies exercised with dummy data, the shipped artifact installed and run, strict fakes |
 | [`rehearse-risky-operations`](skills/rehearse-risky-operations/SKILL.md) | Before a migration, backfill, bulk message, import, restore or release | A rehearsal mode on the real code path with no side effects, self-explaining failures, a list of what only the real run proves |

@@ -11,8 +11,8 @@ Read first: docs/contracts/healthz.md (the reviewed contract), CONTRIBUTING.md,
 services/app-a/src/server.js, services/app-a/src/db.js.
 
 You own ONLY: services/app-a/src/routes/healthz.js, services/app-a/src/server.js,
-services/app-a/test/healthz.test.js. Do not edit anything else. No push, no version
-bump, nothing against a production or staging environment.
+services/app-a/test/healthz.test.js. Do not edit anything else. Push only your own
+branch, never the target branch. No version bump, nothing against a production or staging environment.
 
 Build:
 1. GET /healthz answers 200 {"db":"ok"} when a `SELECT 1` succeeds within 500 ms,
@@ -29,8 +29,10 @@ A fake may replace the network. It may never decide whether the query succeeded.
 
 Done means: `npm test` exits 0 on macOS and inside ci-image:node22, and the real-database
 run shows 200 then 503.
-Report: the commits, the test totals on both platforms, and anything in the contract you think
-is wrong.
+Before you report done, delete the node_modules copy, the PostgreSQL container and its volume,
+and any captures or scratch files; push your branch and leave `git status --porcelain` empty.
+Report: the commits, the test totals on both platforms, anything in the contract you think
+is wrong, and what you deleted.
 ```
 
 ## A follow-up round for the same task
