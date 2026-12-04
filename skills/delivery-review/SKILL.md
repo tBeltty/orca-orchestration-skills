@@ -24,6 +24,10 @@ checks the report against the branch before anything is merged.
 5. Check that every item of the brief has a matching change and a matching test.
 6. Look for what the brief did not ask for: new dependencies, disabled or skipped tests, lowered
    coverage thresholds, raised timeouts, debug output, generated files.
+7. Check file size and structure. When the delivery creates or grows a source file past about
+   1,000 lines, or adds scattered one-off conditionals where a clear branch point (a table, a
+   strategy, a dispatch function) would do, record a finding and ask for a split or a written
+   justification. This is a review flag, not an automatic rejection.
 
 ## 2. Rerun the proof yourself
 
@@ -35,6 +39,15 @@ Then read the tests as well as their result:
 
 - does each test fail when the behavior it names breaks? Break the code on purpose and check;
 - does any fake decide the result? See `real-environment-proof`.
+
+Review anything that moves (animations, sprite sheets, transitions, video) in motion at its real
+playback speed, not as separate stills. A viewer sees the sequence, and stills miss what breaks
+between frames; in one recorded case an automated judge scored a broken animation 82/100 that its
+author rated 10/100. Check per frame:
+
+- one head: the character never shows two heads or a missing one;
+- a stable silhouette: body outline and size do not jump from frame to frame without a reason;
+- props (weapon, effect, held item) appear only in the frames where they belong.
 
 ## 3. Review and sort the findings
 
@@ -72,5 +85,7 @@ implements it.
 - [ ] Nothing unrequested: dependencies, skipped tests, lowered thresholds, generated files.
 - [ ] The "done" commands rerun on every named platform; totals match the report.
 - [ ] Tests checked to fail when the behavior breaks.
+- [ ] Source files past about 1,000 lines, or scattered one-off conditionals, flagged for a split or a justification.
+- [ ] Motion deliverables played at real speed; one head, stable silhouette, props only where they belong.
 - [ ] Findings sorted by severity; blockers and should-fix items fixed before the merge.
 - [ ] Branches integrated one at a time, with the full suite green after each.
