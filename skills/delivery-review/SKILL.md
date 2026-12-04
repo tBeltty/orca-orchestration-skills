@@ -25,9 +25,11 @@ checks the report against the branch before anything is merged.
 6. Look for what the brief did not ask for: new dependencies, disabled or skipped tests, lowered
    coverage thresholds, raised timeouts, debug output, generated files.
 7. Check file size and structure. When the delivery creates or grows a source file past about
-   1,000 lines, or adds scattered one-off conditionals where a clear branch point (a table, a
+   1,000 lines without a one-line reason at its top (a generated table, one cohesive state
+   machine), or adds scattered one-off conditionals where a clear branch point (a table, a
    strategy, a dispatch function) would do, record a finding and ask for a split or a written
-   justification. This is a review flag, not an automatic rejection.
+   justification. A file that carries the reason is fine. This is a review flag, not an automatic
+   rejection.
 
 ## 2. Rerun the proof yourself
 
@@ -85,7 +87,7 @@ implements it.
 - [ ] Nothing unrequested: dependencies, skipped tests, lowered thresholds, generated files.
 - [ ] The "done" commands rerun on every named platform; totals match the report.
 - [ ] Tests checked to fail when the behavior breaks.
-- [ ] Source files past about 1,000 lines, or scattered one-off conditionals, flagged for a split or a justification.
+- [ ] Source files past about 1,000 lines without a written reason, or scattered one-off conditionals, flagged for a split or a justification.
 - [ ] Motion deliverables played at real speed; one head, stable silhouette, props only where they belong.
 - [ ] Findings sorted by severity; blockers and should-fix items fixed before the merge.
 - [ ] Branches integrated one at a time, with the full suite green after each.

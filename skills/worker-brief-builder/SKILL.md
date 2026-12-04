@@ -59,6 +59,10 @@ Read first: <the contract>, <the project rules file>, <the files to change>.
 You own ONLY: <paths>. Do not edit anything else. Push only your own branch; never the target
 branch. No version bump,
 nothing against a production or staging environment.
+Keep each source file under about 1,000 lines from the first draft, and plan the module split
+before writing. A file may pass that only with a one-line reason at its top (a generated table, one
+cohesive state machine). Add a new case at one clear branch point (a table, strategy or match), not
+as scattered one-off conditionals.
 
 Build:
 1. <item, with the acceptance condition>
@@ -124,5 +128,7 @@ Then end your turn. Orca wakes you when the worker reports or asks.
 - [ ] The brief lists the residue the worker deletes before reporting done (builds, dependency
       copies, captures, logs, scratch, `mktemp` folders) and that its branch is pushed with a clean
       tree.
+- [ ] The brief carries the file-size line: under about 1,000 lines per file, split planned first,
+      one branch point instead of scattered conditionals.
 - [ ] The brief limits pushes to the worker's own branch, and forbids version bumps and changes
       to shared environments unless the task is exactly that.
